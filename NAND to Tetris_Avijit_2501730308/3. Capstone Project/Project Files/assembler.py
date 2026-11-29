@@ -1,8 +1,8 @@
 import sys
 import os
 
-# SET YOUR PERSONAL NUMBER K (last two digits of your roll number)
-K = 41  # <-- Replace with your K
+# SET YOUR PERSONAL NUMBER K (last two digits of your roll number: 2501730308 -> K = 8)
+K = 8
 
 PREDEFINED_SYMBOLS = {
     "SP": 0, "LCL": 1, "ARG": 2, "THIS": 3, "THAT": 4,
@@ -48,8 +48,8 @@ def assemble(asm_path, k_val):
         raw_lines = f.readlines()
 
     symbol_table = dict(PREDEFINED_SYMBOLS)
-    user_symbols = {}  # Tracks labels and variables for K mod 3 == 0
-    cleaned_instructions = []  # Stores (original_line_num, clean_text)
+    user_symbols = {}
+    cleaned_instructions = []
     rom_address = 0
     mode = k_val % 3
 
@@ -81,7 +81,6 @@ def assemble(asm_path, k_val):
     has_errors = False
 
     for line_num, inst in cleaned_instructions:
-        # A-Instruction: @value or @symbol
         if inst.startswith("@"):
             symbol = inst[1:].strip()
             if not symbol:
@@ -107,8 +106,6 @@ def assemble(asm_path, k_val):
                 addr = symbol_table[symbol]
 
             binary_lines.append(f"0{addr:015b}")
-
-        # C-Instruction: [dest=]comp[;jump]
         else:
             dest_part = ""
             jump_part = ""
@@ -142,7 +139,6 @@ def assemble(asm_path, k_val):
             j_bits = JUMP_TABLE[jump_part]
             binary_lines.append(f"111{c_bits}{d_bits}{j_bits}")
 
-    # K mod 3 == 0: Save all labels and variables with their addresses in symbols.txt
     if mode == 0:
         out_dir = os.path.dirname(os.path.abspath(asm_path))
         sym_path = os.path.join(out_dir, "symbols.txt")
